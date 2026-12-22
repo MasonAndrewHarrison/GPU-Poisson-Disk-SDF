@@ -22,7 +22,7 @@ drawFrame :: proc(program: ^Program) {
     commands := gpu.commands_begin(.Main)
     gpu.cmd_begin_render_pass(commands, {
         color_attachments = {
-            { texture = swapchain, clear_color = {0.1, 0.1, 0.15, 1.0} },
+            { texture = swapchain, clear_color = {0.1, 0.1, 0.1, 1.0} },
         },
     })
     gpu.cmd_end_render_pass(commands)

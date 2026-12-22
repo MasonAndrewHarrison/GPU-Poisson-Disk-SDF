@@ -14,6 +14,8 @@ Program :: struct {
     resized: bool,
     frameSemaphore: gpu.Semaphore,
     nextFrame: u64,
+    computeShader: gpu.Shader,
+
 }
 
 programInit :: proc(title: cstring) -> (program: Program, ok: bool) {
@@ -39,7 +41,9 @@ programInit :: proc(title: cstring) -> (program: Program, ok: bool) {
         SDL.Quit()
         return program, false
     }
+    program.computeShader = gpu.shader_create_compute(#load("../spv/2dSdf.comp.spv", []u32), 8, 8, 1)
     gpu.swapchain_create_from_sdl(program.window, FRAMES_IN_FLIGHT)
+    
     program.frameSemaphore = gpu.semaphore_create(0)
     program.nextFrame = 1
     program.resized = true
@@ -68,6 +72,7 @@ programLoop :: proc(program: ^Program) {
 
 programClose :: proc(program: ^Program) {
     gpu.wait_idle()
+    gpu.shader_destroy(program.computeShader)
     gpu.semaphore_destroy(program.frameSemaphore)
     gpu.cleanup()
 
